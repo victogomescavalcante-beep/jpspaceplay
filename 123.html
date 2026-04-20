@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JP SPACE PLAY 🎮</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; }
+.vip-badge { position: fixed; top: 10px; right: 10px; background: linear-gradient(135deg, #f1c40f, #f39c12); padding: 4px 8px; border-radius: 6px; box-shadow: 0 2px 8px rgba(241,196,15,0.4); z-index: 1000; display: none; align-items: center; gap: 4px; font-weight: 800; font-size: 8px; border: 1px solid rgba(255,255,255,0.4); cursor: pointer; transition: all 0.2s; }
+.vip-badge:hover { transform: scale(1.1); box-shadow: 0 3px 12px rgba(241,196,15,0.6); }
+.vip-badge.vip1 { background: linear-gradient(135deg, #3498db, #2980b9); }
+.vip-badge.vip2 { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+.vip-badge.vip3 { background: linear-gradient(135deg, #f1c40f, #f39c12); }
+.auth-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; width: 100vw; padding: 20px; position: fixed; top: 0; left: 0; z-index: 9999; }
+.auth-card { background: rgba(30, 30, 50, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 40px 30px; width: 100%; max-width: 400px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+.auth-card h2 { text-align: center; margin-bottom: 30px; font-size: 28px; color: #f1c40f; }
+.input-group { margin-bottom: 20px; position: relative; }
+.input-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #bdc3c7; font-weight: 500; }
+.input-group input { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white; font-size: 16px; transition: all 0.3s; }
+.input-group input:focus { outline: none; border-color: #3498db; background: rgba(0,0,0,0.3); }
+.input-group input::placeholder { color: rgba(255,255,0.4); }
+.toggle-pass { position: absolute; right: 15px; top: 43px; cursor: pointer; font-size: 20px; user-select: none; }
+.auth-btns { display: flex; gap: 10px; margin-top: 25px; }
+.auth-btns button { flex: 1; padding: 15px; border-radius: 12px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+.btn-login { background: linear-gradient(145deg, #3498db, #2980b9); color: white; }
+.btn-cadastro { background: linear-gradient(145deg, #27ae60, #229954); color: white; }
+.auth-btns button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+.auth-btns button:active { transform: translateY(0); }
+.auth-btns button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+#authMsg { margin-top: 15px; padding: 12px; border-radius: 10px; text-align: center; font-size: 14px; font-weight: 500; min-height: 20px; }
+#authMsg.erro { background: rgba(231,76,60,0.2); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); }
+#authMsg.sucesso { background: rgba(46,204,113,0.2); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); }
+#authMsg.info { background: rgba(52,152,219,0.2); color: #3498db; border: 1px solid rgba(52,152,219,0.3); }
+.container { text-align: center; padding: 20px; }
+input, button { padding: 15px; margin: 10px; border-radius: 10px; border: none; font-size: 18px; }
+button { background-color: #3498db; color: white; font-weight: bold; cursor: pointer; }
+button:disabled { background-color: #5a6a7a; cursor: not-allowed; opacity: 0.6; }
+.painel { display: flex; justify-content: center; gap: 20px; margin: 25px 0; flex-wrap: wrap; }
+.box { background: rgba(44, 62, 80, 0.6); backdrop-filter: blur(10px); padding: 18px 24px; border-radius: 16px; min-width: 160px; border: 1px solid rgba(255,255,0.15); box-shadow: 0 4px 20px rgba(0,0,0,0.25); transition: 0.3s; }
+.box:hover { transform: translateY(-3px); box-shadow: 0 6px 25px rgba(0,0,0,0.35); border-color: rgba(241,196,15,0.4); }
+.box p { margin: 0; font-size: 13px; color: #95a5a6; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.box h3 { margin: 8px 0 0; font-size: 24px; color: #f1c40f; font-weight: 700; }
+.box.saldo h3 { color: #2ecc71; }
+.box.pontos h3 { color: #3498db; }
+nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+nav button { width: 140px; height: 60px; }
+.btn-sair { background: linear-gradient(145deg, #e74c3c, #c0392b) !important; }
+.depositos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; max-width: 400px; margin: auto; }
+.dep-box { background: linear-gradient(145deg, #00c853, #009624); padding: 25px; border-radius: 15px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 0 10px rgba(0,255,100,0.4); transition: 0.2s; position: relative; }
+.dep-box:hover { transform: scale(1.08); box-shadow: 0 0 20px rgba(0,255,100,0.8); }
+.dep-box:active { transform: scale(0.95); }
+.dep-box small { display: block; font-size: 13px; margin-top: 5px; color: #dcedc8; }
+.bonus-tag { position: absolute; top: -8px; right: -8px; background: #f39c12; color: white; font-size: 11px; padding: 4px 8px; border-radius: 10px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+.pix-area { max-width: 400px; margin: 20px auto; background: rgba(52,73,94,0.8); padding: 20px; border-radius: 15px; border: 1px solid rgba(52,152,219,0.4); }
+.pix-code { background: #1a252f; padding: 15px; border-radius: 8px; word-break: break-all; font-size: 12px; color: #2ecc71; margin: 10px 0; text-align: left; }
+.btn-copiar { background: #f39c12; width: 100%; margin: 5px 0; }
+.btn-confirmar { background: #27ae60; width: 100%; margin: 5px 0; }
+.saque-card { max-width: 400px; margin: 20px auto; background: rgba(52,73,94,0.8); padding: 25px; border-radius: 15px; border: 1px solid rgba(52,152,219,0.4); }
+.saque-card input { width: 90%; background: #1a252f; color: white; }
+.btn-salvar-pix { background: #9b59b6; width: 90%; margin: 5px 0; }
+.taxa-info { background: rgba(241,196,15,0.15); padding: 12px; border-radius: 8px; margin: 15px 0; border: 1px solid rgba(241,196,15,0.3); font-size: 13px; }
+.suporte-card { max-width: 400px; margin: 20px auto; background: rgba(52,73,94,0.8); padding: 25px; border-radius: 15px; border: 1px solid rgba(52,152,219,0.4); }
+.suporte-card input { width: 90%; background: #1a252f; color: white; }
+.btn-telegram { background: linear-gradient(145deg, #0088cc, #006699); width: 90%; margin: 15px 0 5px 0; display: inline-block; text-decoration: none; padding: 15px; border-radius: 10px; color: white; font-weight: bold; }
+.modos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; max-width: 400px; margin: 20px auto; }
+.modo-card { background: linear-gradient(145deg, #34495e, #2c3e50); padding: 20px; border-radius: 15px; border: 2px solid rgba(52,152,219,0.3); transition: 0.3s; }
+.modo-card:hover { transform: translateY(-3px); box-shadow: 0 5px 20px rgba(52,152,219,0.4); }
+.modo-card h4 { color: #f1c40f; margin-bottom: 10px; font-size: 18px; }
+.modo-card p { font-size: 13px; color: #bdc3c7; margin: 5px 0; }
+.modo-card button { width: 100%; margin-top: 10px; font-size: 14px; }
+.modo-facil button { background: linear-gradient(145deg, #27ae60, #229954); }
+.modo-dificil button { background: linear-gradient(145deg, #e67e22, #d35400); }
+.game { position: relative; width: 300px; height: 500px; background-color: #34495e; margin: auto; overflow: hidden; border-radius: 10px; }
+.player { position: absolute; width: 30px; height: 30px; background-color: #f1c40f; border-radius: 50%; bottom: 0; left: 135px; }
+.obstacle { position: absolute; width: 30px; height: 30px; background-color: #e74c3c; border-radius: 50%; }
+.controles { display: flex; justify-content: center; gap: 30px; margin-top: 15px; }
+.controles button { width: 120px; height: 70px; font-size: 28px; }
+.info-jogo { background: rgba(52,73,94,0.6); padding: 15px; border-radius: 12px; max-width: 300px; margin: 15px auto; border: 1px solid rgba(52,152,219,0.3); }
+.vip-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; }
+.vip-modal-content { background: linear-gradient(135deg, #2c3e50, #34495e); padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; border: 2px solid #f1c40f; box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-height: 80vh; overflow-y: auto; }
+.vip-modal-content h3 { color: #f1c40f; text-align: center; margin-bottom: 20px; font-size: 24px; }
+.vip-nivel { background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; margin: 15px 0; border-left: 4px solid #f39c12; }
+.vip-nivel h4 { color: #f39c12; margin-bottom: 10px; }
+.vip-nivel ul { list-style: none; padding-left: 0; }
+.vip-nivel li { padding: 5px 0; color: #ecf0f1; }
+.vip-nivel li:before { content: "✓ "; color: #2ecc71; font-weight: bold; margin-right: 8px; }
+.vip-progress { background: rgba(0,0,0,0.3); height: 6px; border-radius: 3px; margin: 8px 0; overflow: hidden; }
+.vip-progress-bar { background: linear-gradient(90deg, #f1c40f, #f39c12); height: 100%; transition: width 0.5s; }
+.btn-fechar-modal { background: #e74c3c; width: 100%; margin-top: 15px; }
+.ranking-card { max-width: 500px; margin: 20px auto; background: rgba(52,73,94,0.8); padding: 25px; border-radius: 15px; border: 2px solid #f1c40f; }
+.ranking-item { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 15px; margin: 10px 0; border-radius: 10px; border-left: 4px solid #3498db; }
+.ranking-item.top1 { border-left-color: #f1c40f; background: rgba(241,196,15,0.1); }
+.ranking-item.top2 { border-left-color: #95a5a6; background: rgba(149,165,166,0.1); }
+.ranking-item.top3 { border-left-color: #cd6133; background: rgba(205,97,51,0.1); }
+.ranking-pos { font-size: 24px; font-weight: bold; min-width: 40px; }
+.ranking-info { flex: 1; text-align: left; padding: 0 15px; }
+.ranking-email { font-size: 14px; color: #ecf0f1; word-break: break-all; }
+.ranking-partidas { font-size: 18px; color: #f1c40f; font-weight: bold; }
+.ranking-msg { background: rgba(52,152,219,0.2); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(52,152,219,0.4); }
+.sorteios-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 15px; max-width: 400px; margin: 20px auto; }
+.sorteio-card { background: linear-gradient(145deg, #34495e, #2c3e50); padding: 20px; border-radius: 15px; border: 2px solid rgba(241,196,15,0.4); transition: 0.3s; position: relative; }
+.sorteio-card:hover { transform: translateY(-3px); box-shadow: 0 5px 20px rgba(241,196,15,0.5); }
+.sorteio-card h4 { color: #f1c40f; margin-bottom: 10px; font-size: 20px; }
+.sorteio-card p { font-size: 13px; color: #bdc3c7; margin: 5px 0; }
+.sorteio-progress { background: rgba(0,0,0,0.3); height: 8px; border-radius: 4px; margin: 10px 0; overflow: hidden; }
+.sorteio-progress-bar { background: linear-gradient(90deg, #f1c40f, #f39c12); height: 100%; transition: width 0.5s; }
+.sorteio-card button { width: 100%; margin-top: 10px; font-size: 14px; background: linear-gradient(145deg, #f1c40f, #f39c12); }
+.sorteio-bronze { border-color: #cd6133; }
+.sorteio-prata { border-color: #95a5a6; }
+.sorteio-ouro { border-color: #f1c40f; }
+.loja-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; max-width: 400px; margin: 20px auto; }
+.loja-item { background: linear-gradient(145deg, #9b59b6, #8e44ad); padding: 20px; border-radius: 15px; border: 2px solid rgba(155,89,182,0.4); transition: 0.3s; cursor: pointer; }
+.loja-item:hover { transform: translateY(-3px); box-shadow: 0 5px 20px rgba(155,89,182,0.5); }
+.loja-item h4 { color: white; margin-bottom: 8px; font-size: 16px; }
+.loja-item p { font-size: 12px; color: #ecf0f1; margin: 3px 0; }
+.loja-item .preco { font-size: 18px; color: #f1c40f; font-weight: bold; margin-top: 8px; }
+.item-ativo { background: rgba(46,204,113,0.3); border: 1px solid #2ecc71; padding: 8px; border-radius: 8px; margin: 5px; display: inline-block; font-size: 12px; }
+.meus-numeros { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin: 15px 0; max-height: 200px; overflow-y: auto; }
+.numero-sorte { display: inline-block; background: #f1c40f; color: #2c3e50; padding: 5px 10px; border-radius: 6px; margin: 3px; font-weight: bold; font-size: 12px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } .painel { gap: 12px; } .box { min-width: 140px; padding: 16px 20px; } }
+</style>
+</head>
+<body>
+<div id="vipBadge" class="vip-badge" onclick="mostrarBeneficiosVip()">
+    <span id="vipIcon">👑</span>
+    <span id="vipText">VIP 1</span>
+</div>
+<div id="vipModal" class="vip-modal" onclick="fecharModal(event)">
+    <div class="vip-modal-content" onclick="event.stopPropagation()">
+        <h3>🎖️ Benefícios VIP</h3>
+        <div id="vipBeneficiosConteudo"></div>
+        <button class="btn-fechar-modal" onclick="fecharModal()">Fechar</button>
+    </div>
+</div>
+<div id="auth" class="auth-container">
+    <div class="auth-card">
+        <h2>🎮 JP SPACE PLAY</h2>
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="seu@email.com">
+        </div>
+        <div class="input-group">
+            <label>Senha</label>
+            <input type="password" id="senha" placeholder="Mínimo 6 caracteres">
+            <span class="toggle-pass" onclick="toggleSenha()">👁️</span>
+        </div>
+        <div class="auth-btns">
+            <button class="btn-login" onclick="login()">Entrar</button>
+            <button class="btn-cadastro" onclick="cadastrar()">Cadastrar</button>
+        </div>
+        <div id="authMsg"></div>
+    </div>
+</div>
+<div id="site" style="display:none;">
+<div class="container">
+<h2>JP SPACE PLAY 🎮</h2>
+<div class="painel">
+<div class="box saldo">
+<p>💰 Saldo</p>
+<h3>R$ <span id="saldo">0.00</span></h3>
+</div>
+<div class="box pontos">
+<p>🎯 Pontos</p>
+<h3><span id="pontos">0</span></h3>
+</div>
+</div>
+<nav>
+<button onclick="showPage('saque')">Saque</button>
+<button onclick="showPage('depositos')">Depósitos</button>
+<button onclick="showPage('sorteios')">🎟️ Sorteios</button>
+<button onclick="showPage('loja')">🛒 Loja</button>
+<button onclick="showPage('suporte')">Suporte</button>
+<button onclick="showPage('jogo')">Jogo</button>
+<button onclick="showPage('convite')">Convite</button>
+<button onclick="showPage('ranking')">🏆 Ranking</button>
+<button onclick="mostrarBeneficiosVip()">👑 VIP</button>
+<button class="btn-sair" onclick="sair()">🚪 Sair</button>
+</nav>
+<div id="saque" class="page" style="display:none;">
+<h3>Saque</h3>
+<div class="saque-card">
+<div id="taxaInfo" class="taxa-info">
+<p id="taxaTexto" style="margin:0;color:#f1c40f;">Calculando taxa...</p>
+</div>
+<input type="number" id="valorSaque" placeholder="Valor de saque (mín R$ 30)" oninput="calcularTaxaSaque()"><br>
+<p id="valorLiquido" style="font-size:14px;color:#2ecc71;margin:5px 0;"></p>
+<button onclick="sacar()">Solicitar Saque</button>
+<p id="msgSaque"></p>
+<hr style="margin:20px 0;border:1px solid rgba(52,152,219,0.3);">
+<h4 style="margin:10px 0;color:#9b59b6;">💳 Sua Chave Pix</h4>
+<input type="text" id="chavePixUsuario" placeholder="Coloque sua chave Pix aqui"><br>
+<button class="btn-salvar-pix" onclick="salvarChavePix()">💾 Salvar Chave Pix</button>
+<p id="msgPix" style="font-size:13px;color:#2ecc71;"></p>
+</div>
+</div>
+<div id="depositos" class="page" style="display:none;">
+<h3>Depósitos</h3>
+<div class="depositos-grid">
+<div class="dep-box" onclick="selecionarDeposito(25,30,'00020126360014br.gov.bcb.pix0114+5594992892005520400005303986540525.005802BR5925Victor Rafael Gomes Caval6009Sao Paulo62290525REC69E5082CCFA6524120337563045427')">
+R$25
+<small>30 pontos</small>
+</div>
+<div class="dep-box" onclick="selecionarDeposito(50,60,'00020126360014br.gov.bcb.pix0114+5594992892005520400005303986540550.005802BR5925Victor Rafael Gomes Caval6009Sao Paulo62290525REC69E5089C7DC271482924646304DA93')">
+R$50
+<small>60 pontos</small>
+</div>
+<div class="dep-box" onclick="selecionarDeposito(80,95,'00020126360014br.gov.bcb.pix0114+5594992892005520400005303986540580.005802BR5925Victor Rafael Gomes Caval6009Sao Paulo62290525REC69E508E5AD70E7865931476304D85F')">
+R$80
+<small>95 pontos</small>
+<span class="bonus-tag">Bônus de 5 pontos</span>
+</div>
+<div class="dep-box" onclick="selecionarDeposito(100,120,'00020126360014br.gov.bcb.pix0114+55949928920055204000053039865406100.005802BR5925Victor Rafael Gomes Caval6009Sao Paulo62290525REC69E509201C00425282528063049602')">
+R$100
+<small>120 pontos</small>
+<span class="bonus-tag">Bônus de 10 pontos</span>
+</div>
+</div>
+<div id="pixArea" style="display:none;" class="pix-area">
+<h4 style="margin:0 0 10px;color:#3498db;">💰 Pagamento Pix</h4>
+<p style="font-size:14px;margin:5px 0;">Valor: R$ <span id="valorPix">0</span> | Pontos: <span id="pontosPix">0</span></p>
+<p style="font-size:12px;color:#bdc3c7;">Copie o código abaixo e cole no seu app do banco:</p>
+<div class="pix-code" id="codigoPix"></div>
+<button class="btn-copiar" onclick="copiarPix()">📋 Copiar Código Pix</button>
+<button class="btn-confirmar" onclick="confirmarCompra()">✅ Confirmar Compra</button>
+<p id="msgDeposito" style="margin-top:10px;font-size:14px;"></p>
+</div>
+</div>
+<div id="sorteios" class="page" style="display:none;">
+<h3>🎟️ Sorteios Ativos</h3>
+<div class="info-jogo">
+<p style="margin:5px 0;font-size:13px;color:#f1c40f;">🎁 Na compra de pontos você ganha números da sorte!</p>
+<p style="margin:5px 0;font-size:12px;color:#bdc3c7;">Sorteio todo sábado às 22h ou quando lotar</p>
+</div>
+<div id="listaSorteios" class="sorteios-grid"></div>
+<div class="meus-numeros">
+<h4 style="margin-bottom:10px;color:#f1c40f;">🎫 Meus Números da Sorte</h4>
+<div id="meusNumerosLista"><p style="font-size:12px;color:#95a5a6;">Você ainda não tem números</p></div>
+</div>
+</div>
+<div id="loja" class="page" style="display:none;">
+<h3>🛒 Loja de Itens</h3>
+<div class="info-jogo">
+<p style="margin:5px 0;font-size:13px;color:#f1c40f;">💎 Use itens antes da partida pra ter vantagem!</p>
+<p style="margin:5px 0;font-size:12px;color:#bdc3c7;">Máximo 2 itens ativos por partida</p>
+</div>
+<div id="itensAtivos" style="margin:15px 0;"></div>
+<div class="loja-grid" id="listaLoja"></div>
+</div>
+<div id="suporte" class="page" style="display:none;">
+<h3>Suporte</h3>
+<div class="suporte-card">
+<input type="text" id="inputTicket" placeholder="Descreva seu problema"><br>
+<button onclick="enviarTicket()">Enviar Ticket</button>
+<p id="msgTicket" style="font-size:13px;color:#2ecc71;"></p>
+<hr style="margin:20px 0;border:1px solid rgba(52,152,219,0.3);">
+<p style="margin:10px 0;font-size:14px;color:#bdc3c7;">Precisa de ajuda mais rápida?</p>
+<a href="https://t.me/+qZiC8DTr2ycxODEx" target="_blank" class="btn-telegram">📱 Entre no grupo para receber atendimento rápido</a>
+</div>
+</div>
+<div id="jogo" class="page" style="display:block;">
+<h3>ESCOLHA O MODO</h3>
+<div class="modos-grid">
+<div class="modo-card modo-facil">
+<h4>😊 FÁCIL</h4>
+<p>💎 Custo: 2 pontos</p>
+<p>🏆 Prêmio: R$ 1,90</p>
+<p>⚡ Velocidade: Muito Lenta</p>
+<p>❤️ Vidas: 3</p>
+<button onclick="selecionarModo('facil')">Jogar Fácil</button>
+</div>
+<div class="modo-card modo-dificil">
+<h4>😈 DIFÍCIL</h4>
+<p>💎 Custo: 3 pontos</p>
+<p>🏆 Prêmio: R$ 3,50</p>
+<p>⚡ Velocidade: Muito Rápido</p>
+<p>❤️ Vidas: 2</p>
+<button onclick="selecionarModo('dificil')">Jogar Difícil</button>
+</div>
+</div>
+<div id="areaJogo" style="display:none;">
+<p id="timer">Tempo: 180s</p>
+<p id="modoAtual" style="font-size:14px;color:#f1c40f;margin:10px 0;"></p>
+<p id="vidasJogo" style="font-size:16px;color:#e74c3c;margin:10px 0;">Vidas: ❤️❤️</p>
+<div id="itensAtivosJogo" style="margin:10px 0;"></div>
+<div id="jogo-container">
+<div class="game" id="game-container">
+<div class="player"></div>
+</div>
+<div class="controles">
+<button onclick="movePlayer('left')">←</button>
+<button onclick="movePlayer('right')">→</button>
+</div>
+<button id="btnIniciar" onclick="startGame()">Iniciar Partida</button>
+<p id="msgJogo" style="color:#e74c3c;margin-top:10px;"></p>
+<button onclick="voltarModos()" style="background:#7f8c8d;margin-top:10px;">← Voltar aos Modos</button>
+</div>
+</div>
+</div>
+<div id="convite" class="page" style="display:none;">
+<h3>Convite</h3>
+<div class="painel">
+<div class="box">
+<p>👥 Convidados</p>
+<h3><span id="convCount">0</span></h3>
+</div>
+<div class="box">
+<p>💰 Renda</p>
+<h3>R$ <span id="renda">0.00</span></h3>
+</div>
+<div class="box">
+<p>✅ Válidos</p>
+<h3><span id="convValidos">0</span></h3>
+</div>
+</div>
+<div class="info-jogo">
+<p style="margin:5px 0;font-size:13px;color:#f1c40f;">🎁 Você ganha 5% do primeiro depósito de cada indicado!</p>
+<p style="margin:5px 0;font-size:12px;color:#bdc3c7;">Membro válido = fez primeiro depósito</p>
+</div>
+<p>Seu link:</p>
+<input id="linkConvite" readonly style="width:90%">
+<button onclick="copiarLink()">Copiar Link</button>
+</div>
+<div id="ranking" class="page" style="display:none;">
+<h3>🏆 Ranking Semanal</h3>
+<div class="ranking-card">
+<div class="ranking-msg">
+<p style="margin:0;font-size:14px;">🎁 <strong>Recompensas todo sábado:</strong></p>
+<p style="margin:5px 0;font-size:13px;">🥇 Top 1: 50 pontos | 🥈 Top 2: 30 pontos | 🥉 Top 3: 10 pontos</p>
+</div>
+<div id="listaRanking"></div>
+</div>
+</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const SORTEIOS_CONFIG = {
+    bronze_001: {nome: '🥉 Bronze', premio: 50, custoFicha: 5, limite: 100, meta: 60, ativo: true},
+    prata_001: {nome: '🥈 Prata', premio: 80, custoFicha: 8, limite: 100, meta: 60, ativo: true},
+    ouro_001: {nome: '🥇 Ouro', premio: 100, custoFicha: 10, limite: 100, meta: 60, ativo: true}
+};
+const ITENS_PADRAO = [
+    {id: 'vida', nome: '❤️ Vida Extra +1', desc: 'Começa com 3 vidas', preco: 5, tipo: 'vidaExtra'},
+    {id: 'escudo', nome: '🛡️ Escudo Obstáculo', desc: 'Ignora primeiro obstáculo', preco: 3, tipo: 'escudo'},
+    {id: 'lenta', nome: '🐌 Câmera Lenta', desc: '40% mais lento por 8s', preco: 4, tipo: 'cameraLenta'},
+    {id: 'dobro', nome: '💎 Pontos em Dobro', desc: 'Prêmio x2 se vencer', preco: 6, tipo: 'pontosDobro'}
+];
+
+const firebaseConfig = {apiKey: "AIzaSyCqSCHdgzI7SXFa34VpROdVjfUrzvWAsAc", authDomain: "jpspaceplay.firebaseapp.com", projectId: "jpspaceplay", storageBucket: "jpspaceplay.firebasestorage.app", messagingSenderId: "27015428088", appId: "1:27015428088:web:e66dc8cf8744f9a463880d"};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let userId;
+let userData = {};
+const ADMIN_EMAIL = "victor@admin.com";
+const SAQUE_MINIMO = 30;
+let MODO_ATUAL = null;
+let CUSTO_PARTIDA = 2;
+let PREMIO_VITORIA = 1.90;
+let VELOCIDADE_QUEDA = 800;
+let INTERVALO_OBSTACULO = 900;
+let VIDAS = 3;
+let VIDAS_ATUAIS = 3;
+const emailInput = document.getElementById('email');
+const senhaInput = document.getElementById('senha');
+const authMsg = document.getElementById('authMsg');
+const VIP_CONFIG = {
+    vip1: {deposito: 200, bonus: 20, pontosPorIndicado: 10, membrosRequisito: 5, taxaSaque: 0.05},
+    vip2: {deposito: 500, bonus: 70, pontosPorIndicado: 35, percentual: 5, membrosRequisito: 15, taxaSaque: 0.03},
+    vip3: {deposito: 950, bonus: 100, pontosPorIndicado: 45, percentual: 5, membrosRequisito: 50, taxaSaque: 0}
+};
+const RANKING_PREMIOS = {1: 50, 2: 30, 3: 10};
+
+let ITENS_ATIVOS = {vidaExtra: false, escudo: false, cameraLenta: false, pontosDobro: false};
+let CAMERA_LENTA_ATIVA = false;
+let JA_COLIDIU = false;
+
+function showMsg(texto, tipo) {authMsg.textContent = texto; authMsg.className = tipo;}
+function toggleSenha() {let input = document.getElementById('senha'); input.type = input.type === 'password'? 'text' : 'password';}
+function calcularVip(depositoTotal, membrosValidos) {
+    let vip = 0;
+    if (depositoTotal >= VIP_CONFIG.vip3.deposito && membrosValidos >= VIP_CONFIG.vip3.membrosRequisito) vip = 3;
+    else if (depositoTotal >= VIP_CONFIG.vip2.deposito && membrosValidos >= VIP_CONFIG.vip2.membrosRequisito) vip = 2;
+    else if (depositoTotal >= VIP_CONFIG.vip1.deposito && membrosValidos >= VIP_CONFIG.vip1.membrosRequisito) vip = 1;
+    return vip;
+}
+function atualizarBadgeVip(vip) {const badge = document.getElementById('vipBadge'); const vipText = document.getElementById('vipText'); const vipIcon = document.getElementById('vipIcon'); if (vip > 0) {badge.style.display = 'flex'; badge.className = 'vip-badge vip' + vip; vipText.textContent = 'VIP ' + vip; if (vip === 1) vipIcon.textContent = '🥉'; if (vip === 2) vipIcon.textContent = '🥈'; if (vip === 3) vipIcon.textContent = '👑';} else {badge.style.display = 'none';}}
+function mostrarBeneficiosVip() {
+    const modal = document.getElementById('vipModal');
+    const conteudo = document.getElementById('vipBeneficiosConteudo');
+    const vipAtual = userData.vip || 0;
+    const membrosValidos = userData.convidadosValidos || 0;
+    const depositoTotal = userData.depositoTotal || 0;
+    let html = `<p style="text-align:center;margin-bottom:15px;font-size:13px;color:#bdc3c7;">Seu progresso: ${membrosValidos} membros válidos | R$ ${depositoTotal.toFixed(2)} depositados</p>`;
+    [1,2,3].forEach(nivel => {
+        const config = VIP_CONFIG['vip' + nivel];
+        const ativo = vipAtual >= nivel;
+        const cor = ativo? '#2ecc71' : '#95a5a6';
+        const progressoMembros = Math.min(100, (membrosValidos / config.membrosRequisito) * 100);
+        const progressoDeposito = Math.min(100, (depositoTotal / config.deposito) * 100);
+        html += `<div class="vip-nivel" style="border-left-color: ${cor}"><h4 style="color: ${cor}">${ativo? '✅' : '🔒'} VIP ${nivel}</h4><ul><li>Depósito: R$ ${config.deposito} ${depositoTotal >= config.deposito? '✅' : `(${depositoTotal.toFixed(2)}/${config.deposito})`}</li><li>Membros válidos: ${config.membrosRequisito} ${membrosValidos >= config.membrosRequisito? '✅' : `(${membrosValidos}/${config.membrosRequisito})`}</li><li>Bônus de ${config.bonus} pontos ao atingir</li>${config.percentual? `<li>Recebe ${config.percentual}% de todo depósito de indicados</li>` : ''}<li>Taxa de saque: ${config.taxaSaque * 100}% ${config.taxaSaque === 0? '(ISENTO)' : ''}</li><li>+${config.pontosPorIndicado} pontos por indicado ao falar com suporte</li></ul>`;
+        if (!ativo) {
+            html += `<div class="vip-progress"><div class="vip-progress-bar" style="width:${Math.min(progressoMembros, progressoDeposito)}%"></div></div>`;
+        }
+        html += `</div>`;
+    });
+    conteudo.innerHTML = html;
+    modal.style.display = 'flex';
+}
+function fecharModal(event) {if (!event || event.target.id === 'vipModal') {document.getElementById('vipModal').style.display = 'none';}}
+function cadastrar(){let email = emailInput.value.trim(); let senha = senhaInput.value; if(!email ||!senha){showMsg('❌ Preencha email e senha', 'erro'); return;} if(senha.length < 6){showMsg('❌ Senha precisa ter no mínimo 6 caracteres', 'erro'); return;} showMsg('⏳ Criando conta...', 'info'); auth.createUserWithEmailAndPassword(email, senha).then(user=>{userId = user.user.uid; let params = new URLSearchParams(window.location.search); let ref = params.get("ref"); return db.collection("users").doc(userId).set({email: email, saldo: 0, pontos: 0, convCount: 0, convidadosValidos: 0, renda: 0, depositoTotal: 0, vip: 0, partidasJogadas: 0, indicadoPor: ref || null, primeiroDepositoFeito: false, chavePix: '', meusNumeros: [], itensAtivos: []}).then(()=>{if(ref){return db.collection("users").doc(ref).update({convCount: firebase.firestore.FieldValue.increment(1)});}});}).then(()=>{showMsg('✅ Conta criada com sucesso! Entrando...', 'sucesso');}).catch(e=>{if(e.code === 'auth/email-already-in-use'){showMsg('❌ Este email já está cadastrado. Tente fazer login', 'erro');} else if(e.code === 'auth/invalid-email'){showMsg('❌ Email inválido', 'erro');} else if(e.code === 'auth/weak-password'){showMsg('❌ Senha muito fraca', 'erro');} else if(e.code === 'auth/operation-not-allowed'){showMsg('❌ Cadastro desativado. Ative Email/Senha no Firebase Console', 'erro');} else {showMsg('❌ Erro: ' + e.code, 'erro');}});}
+function login(){let email = emailInput.value.trim(); let senha = senhaInput.value; if(!email ||!senha){showMsg('❌ Preencha email e senha', 'erro'); return;} showMsg('⏳ Entrando...', 'info'); auth.signInWithEmailAndPassword(email, senha).catch(e=>{if(e.code === 'auth/user-not-found'){showMsg('❌ Usuário não encontrado. Cadastre-se primeiro', 'erro');} else if(e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'){showMsg('❌ Email ou senha incorretos', 'erro');} else if(e.code === 'auth/invalid-email'){showMsg('❌ Email inválido', 'erro');} else if(e.code === 'auth/too-many-requests'){showMsg('❌ Muitas tentativas. Tente novamente mais tarde', 'erro');} else {showMsg('❌ Erro: ' + e.message, 'erro');}});}
+function sair(){if(confirm('Deseja realmente sair?')){auth.signOut();}}
+auth.onAuthStateChanged(user=>{if(user){userId = user.uid; document.getElementById("auth").style.display="none"; document.getElementById("site").style.display="block"; document.getElementById("linkConvite").value = window.location.origin + "?ref=" + userId; db.collection("users").doc(userId).onSnapshot(doc=>{let d = doc.data(); if(d){userData = d; saldo = d.saldo || 0; pontos = d.pontos || 0; convCount = d.convCount || 0; convValidos = d.convidadosValidos || 0; renda = d.renda || 0; if(d.chavePix){document.getElementById('chavePixUsuario').value = d.chavePix;} atualizarBadgeVip(d.vip || 0); atualizarPainel(); carregarMeusNumeros(); carregarItensAtivos(); calcularTaxaSaque();}}); carregarRanking(); carregarSorteios(); carregarLoja();}else{document.getElementById("auth").style.display="flex"; document.getElementById("site").style.display="none"; document.getElementById("vipBadge").style.display="none"; showMsg('', ''); emailInput.value = ''; senhaInput.value = '';}});
+function copiarLink(){let input = document.getElementById("linkConvite"); input.select(); document.execCommand("copy"); alert("Link copiado!");}
+let saldo = 0; let pontos = 0; let convCount = 0; let convValidos = 0; let renda = 0; let playerX = 135; let tempo = 180; let gameInterval; let obstacleInterval; let gameOver = false; let emJogo = false; const player = document.querySelector(".player"); const gameContainer = document.getElementById("game-container");
+function atualizarPainel(){document.getElementById('saldo').textContent = saldo.toFixed(2); document.getElementById('pontos').textContent = pontos;}
+function atualizarVidasUI(){document.getElementById('vidasJogo').textContent = 'Vidas: ' + '❤️'.repeat(VIDAS_ATUAIS) + '🖤'.repeat(VIDAS - VIDAS_ATUAIS);}
+function selecionarModo(modo){if(modo === 'facil'){CUSTO_PARTIDA = 2; PREMIO_VITORIA = 1.90; VELOCIDADE_QUEDA = 800; INTERVALO_OBSTACULO = 900; VIDAS = 3; MODO_ATUAL = 'FÁCIL';} else {CUSTO_PARTIDA = 3; PREMIO_VITORIA = 3.50; VELOCIDADE_QUEDA = 250; INTERVALO_OBSTACULO = 350; VIDAS = 2; MODO_ATUAL = 'DIFÍCIL';} document.querySelector('.modos-grid').style.display = 'none'; document.getElementById('areaJogo').style.display = 'block'; document.getElementById('modoAtual').textContent = `Modo: ${MODO_ATUAL} | Custo: ${CUSTO_PARTIDA} pts | Prêmio: R$ ${PREMIO_VITORIA.toFixed(2)}`; document.getElementById('btnIniciar').textContent = `Iniciar Partida - ${CUSTO_PARTIDA} pontos`; document.getElementById('msgJogo').textContent = ''; atualizarItensAtivosJogo();}
+function voltarModos(){document.querySelector('.modos-grid').style.display = 'grid'; document.getElementById('areaJogo').style.display = 'none'; MODO_ATUAL = null; gameOver = false; emJogo = false; clearInterval(gameInterval); clearInterval(obstacleInterval); document.querySelectorAll('.obstacle').forEach(o=>o.remove());}
+let valorSelecionado = 0; let pontosSelecionados = 0; let codigoPixAtual = '';
+function selecionarDeposito(valor, pontosDep, codigoPix){valorSelecionado = valor; pontosSelecionados = pontosDep; codigoPixAtual = codigoPix; document.getElementById('valorPix').textContent = valor; document.getElementById('pontosPix').textContent = pontosDep; document.getElementById('codigoPix').textContent = codigoPix; document.getElementById('pixArea').style.display = 'block'; document.getElementById('msgDeposito').textContent = '';}
+function copiarPix(){navigator.clipboard.writeText(codigoPixAtual); document.getElementById('msgDeposito').textContent = '✅ Código Pix copiado!'; document.getElementById('msgDeposito').style.color = '#2ecc71';}
+function confirmarCompra(){document.getElementById('msgDeposito').textContent = '⏳ Registrando pedido...'; document.getElementById('msgDeposito').style.color = '#f39c12'; db.collection("depositos").add({userId: userId, email: userData.email, valor: valorSelecionado, pontos: pontosSelecionados, status: 'pendente', indicadoPor: userData.indicadoPor || null, primeiroDeposito:!userData.primeiroDepositoFeito, timestamp: firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{document.getElementById('msgDeposito').textContent = '✅ Pedido registrado! Aguarde seu depósito ser aprovado pelo admin.'; document.getElementById('msgDeposito').style.color = '#2ecc71';}).catch(e=>{document.getElementById('msgDeposito').textContent = '❌ Erro ao registrar: ' + e.message; document.getElementById('msgDeposito').style.color = '#e74c3c';});}
+function salvarChavePix(){let chave = document.getElementById('chavePixUsuario').value.trim(); if(!chave){document.getElementById('msgPix').textContent = '❌ Digite uma chave Pix válida'; document.getElementById('msgPix').style.color = '#e74c3c'; return;} db.collection("users").doc(userId).update({chavePix: chave}); document.getElementById('msgPix').textContent = '✅ Chave Pix salva com sucesso!'; document.getElementById('msgPix').style.color = '#2ecc71';}
+function calcularTaxaSaque(){
+    const vipAtual = userData.vip || 0;
+    let taxa = 0.08;
+    if(vipAtual === 1) taxa = 0.05;
+    else if(vipAtual === 2) taxa = 0.03;
+    else if(vipAtual === 3) taxa = 0;
+    let taxaTexto = vipAtual === 3? 'ISENTO DE TAXA 👑' : `Taxa VIP ${vipAtual}: ${(taxa*100).toFixed(0)}%`;
+    document.getElementById('taxaTexto').textContent = `Seu VIP ${vipAtual} - ${taxaTexto}`;
+    const valor = parseFloat(document.getElementById('valorSaque').value) || 0;
+    if(valor > 0){
+        const valorLiquido = valor * (1 - taxa);
+        const valorTaxa = valor * taxa;
+        document.getElementById('valorLiquido').textContent = `Você receberá: R$ ${valorLiquido.toFixed(2)} (Taxa: R$ ${valorTaxa.toFixed(2)})`;
+    } else {
+        document.getElementById('valorLiquido').textContent = '';
+    }
+}
+function sacar(){
+    let valor = parseFloat(document.getElementById('valorSaque').value);
+    let chavePix = document.getElementById('chavePixUsuario').value.trim();
+    if(!chavePix){document.getElementById('msgSaque').textContent = "❌ Salve sua chave Pix antes de sacar"; document.getElementById('msgSaque').style.color = '#e74c3c'; return;}
+    if(valor < SAQUE_MINIMO){document.getElementById('msgSaque').textContent = `❌ Saque mínimo R$ ${SAQUE_MINIMO}`; document.getElementById('msgSaque').style.color = '#e74c3c'; return;}
+    if(isNaN(valor)){document.getElementById('msgSaque').textContent = "❌ Digite um valor válido"; document.getElementById('msgSaque').style.color = '#e74c3c'; return;}
+    if(valor > saldo){document.getElementById('msgSaque').textContent = "❌ Saldo insuficiente. Você tem R$ " + saldo.toFixed(2); document.getElementById('msgSaque').style.color = '#e74c3c'; return;}
+
+    const vipAtual = userData.vip || 0;
+    let taxa = 0.08;
+    if(vipAtual === 1) taxa = 0.05;
+    else if(vipAtual === 2) taxa = 0.03;
+    else if(vipAtual === 3) taxa = 0;
+    const valorTaxa = valor * taxa;
+    const valorLiquido = valor - valorTaxa;
+
+    db.collection("users").doc(userId).update({saldo: firebase.firestore.FieldValue.increment(-valor)});
+    db.collection("saques").add({
+        userId: userId,
+        email: userData.email,
+        valorSolicitado: valor,
+        valorTaxa: valorTaxa,
+        valorLiquido: valorLiquido,
+        vip: vipAtual,
+        taxaPercentual: taxa * 100,
+        chavePix: chavePix,
+        status: 'pendente',
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById('msgSaque').textContent = `✅ Saque solicitado! Você receberá R$ ${valorLiquido.toFixed(2)}`;
+    document.getElementById('msgSaque').style.color = '#2ecc71';
+    document.getElementById('valorSaque').value = '';
+    document.getElementById('valorLiquido').textContent = '';
+}
+function enviarTicket(){let problema = document.getElementById('inputTicket').value.trim(); if(!problema){document.getElementById('msgTicket').textContent = "❌ Descreva seu problema"; document.getElementById('msgTicket').style.color = '#e74c3c'; return;} db.collection("tickets").add({userId: userId, email: userData.email, problema: problema, status: 'aberto', timestamp: firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('msgTicket').textContent = "✅ Ticket enviado! Responderemos em breve."; document.getElementById('msgTicket').style.color = '#2ecc71'; document.getElementById('inputTicket').value = '';}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.style.display='none'); document.getElementById(p).style.display='block'; if(p === 'ranking') carregarRanking(); if(p === 'sorteios') carregarSorteios(); if(p === 'loja') carregarLoja();}
+function movePlayer(dir){if(!emJogo) return; if(dir=="left" && playerX>15) playerX-=40; if(dir=="right" && playerX<255) playerX+=40; player.style.left = playerX+"px";}
+function startGame(){if(pontos < CUSTO_PARTIDA){alert(`❌ Você precisa de ${CUSTO_PARTIDA} pontos para jogar!`); return;} pontos -= CUSTO_PARTIDA; let premioFinal = PREMIO_VITORIA; if(ITENS_ATIVOS.pontosDobro) premioFinal *= 2; db.collection("users").doc(userId).update({pontos: pontos, partidasJogadas: firebase.firestore.FieldValue.increment(1)}); atualizarPainel(); clearInterval(gameInterval); clearInterval(obstacleInterval); gameOver = false; emJogo = true; tempo=180; VIDAS_ATUAIS = VIDAS; if(ITENS_ATIVOS.vidaExtra) VIDAS_ATUAIS++; playerX = 135; player.style.left = playerX+"px"; document.querySelectorAll('.obstacle').forEach(o=>o.remove()); document.getElementById('btnIniciar').disabled = true; document.getElementById('btnIniciar').textContent = 'Jogando...'; atualizarVidasUI(); JA_COLIDIU = false; if(ITENS_ATIVOS.cameraLenta) {CAMERA_LENTA_ATIVA = true; setTimeout(()=>{CAMERA_LENTA_ATIVA = false;}, 8000);} gameInterval=setInterval(()=>{tempo--; document.getElementById("timer").textContent="Tempo: "+tempo+"s"; if(tempo<=0){venceuJogo(premioFinal);}},1000); obstacleInterval=setInterval(()=>{let obs=document.createElement("div"); obs.classList.add("obstacle"); let x=Math.random()*260; obs.style.left=x+"px"; gameContainer.appendChild(obs); let pos=0; let velocidadeQueda = VELOCIDADE_QUEDA / 10; if(CAMERA_LENTA_ATIVA) velocidadeQueda *= 1.6; let fall=setInterval(()=>{pos+=6; obs.style.top=pos+"px"; if(!gameOver && pos>440 && x>playerX-30 && x<playerX+30){if(ITENS_ATIVOS.escudo){ITENS_ATIVOS.escudo = false; obs.remove(); clearInterval(fall); atualizarItensAtivosJogo(); return;} if(!JA_COLIDIU){JA_COLIDIU = true; VIDAS_ATUAIS--; atualizarVidasUI(); if(VIDAS_ATUAIS <= 0){perdeuJogo();}}} if(pos>500){clearInterval(fall); obs.remove(); JA_COLIDIU = false;}},velocidadeQueda);},INTERVALO_OBSTACULO);}
+function venceuJogo(premio){gameOver = true; emJogo = false; clearInterval(gameInterval); clearInterval(obstacleInterval); db.collection("partidas").add({userId: userId, email: userData.email, resultado: 'vitoria', premio: premio, modo: MODO_ATUAL, tempo: 180, timestamp: firebase.firestore.FieldValue.serverTimestamp()}); saldo += premio; db.collection("users").doc(userId).update({saldo: saldo}); ITENS_ATIVOS = {vidaExtra: false, escudo: false, cameraLenta: false, pontosDobro: false}; atualizarPainel(); setTimeout(()=>{alert(`🏆 PARABÉNS! Você venceu no modo ${MODO_ATUAL}!\n💰 +R$ ${premio.toFixed(2)} adicionados ao saldo!`); document.getElementById('btnIniciar').disabled = false; document.getElementById('btnIniciar').textContent = `Iniciar Partida - ${CUSTO_PARTIDA} pontos`;},100);}
+function perdeuJogo(){gameOver = true; emJogo = false; clearInterval(gameInterval); clearInterval(obstacleInterval); db.collection("partidas").add({userId: userId, email: userData.email, resultado: 'derrota', premio: 0, modo: MODO_ATUAL, tempo: 180-tempo, timestamp: firebase.firestore.FieldValue.serverTimestamp()}); ITENS_ATIVOS = {vidaExtra: false, escudo: false, cameraLenta: false, pontosDobro: false}; setTimeout(()=>{alert(`💥 Você perdeu no modo ${MODO_ATUAL}! Tente novamente.`); document.getElementById('btnIniciar').disabled = false; document.getElementById('btnIniciar').textContent = `Iniciar Partida - ${CUSTO_PARTIDA} pontos`;},100);}
+function carregarRanking(){db.collection("users").orderBy("partidasJogadas", "desc").limit(10).get().then(snapshot=>{let html = ''; let pos = 1; snapshot.forEach(doc=>{let d = doc.data(); let classe = pos === 1? 'top1' : pos === 2? 'top2' : pos === 3? 'top3' : ''; let medalha = pos === 1? '🥇' : pos === 2? '🥈' : pos === 3? '🥉' : pos + 'º'; html += `<div class="ranking-item ${classe}"><div class="ranking-pos">${medalha}</div><div class="ranking-info"><div class="ranking-email">${d.email}</div><div class="ranking-partidas">${d.partidasJogadas || 0} partidas</div></div></div>`; pos++;}); document.getElementById('listaRanking').innerHTML = html || '<p>Nenhum jogador ainda</p>';});}
+function carregarSorteios(){document.getElementById('listaSorteios').innerHTML = ''; Object.keys(SORTEIOS_CONFIG).forEach(id=>{let s = SORTEIOS_CONFIG[id]; if(!s.ativo) return; db.collection("sorteios").doc(id).get().then(doc=>{let data = doc.exists? doc.data() : {fichasVendidas: 0}; let vendidas = data.fichasVendidas || 0; let perc = (vendidas / s.limite * 100).toFixed(0); let classe = id.includes('bronze')? 'sorteio-bronze' : id.includes('prata')? 'sorteio-prata' : 'sorteio-ouro'; let cardHtml = `<div class="sorteio-card ${classe}"><h4>${s.nome}</h4><p>💰 Prêmio: R$ ${s.premio.toFixed(2)}</p><p>🎟️ Custo: ${s.custoFicha} pontos por ficha</p><p>📊 Fichas: ${vendidas}/${s.limite}</p><div class="sorteio-progress"><div class="sorteio-progress-bar" style="width:${perc}%"></div></div><button onclick="comprarFicha('${id}', ${s.custoFicha}, '${s.nome}')">Comprar Ficha</button></div>`; document.getElementById('listaSorteios').innerHTML += cardHtml;});});}
+function carregarMeusNumeros(){if(!userData.meusNumeros || userData.meusNumeros.length === 0){document.getElementById('meusNumerosLista').innerHTML = '<p style="font-size:12px;color:#95a5a6;">Você ainda não tem números</p>'; return;} let html = ''; userData.meusNumeros.forEach(n=>{html += `<span class="numero-sorte">${n.sorteio} #${n.numero}</span>`;}); document.getElementById('meusNumerosLista').innerHTML = html;}
+function comprarFicha(sorteioId, custo, nomeSorteio){if(pontos < custo){alert(`❌ Você precisa de ${custo} pontos!`); return;} if(!confirm(`Comprar 1 ficha do sorteio ${nomeSorteio} por ${custo} pontos?`)) return; db.collection("sorteios").doc(sorteioId).get().then(doc=>{let s = SORTEIOS_CONFIG[sorteioId]; let data = doc.exists? doc.data() : {fichasVendidas: 0}; let vendidas = data.fichasVendidas || 0; if(vendidas >= s.limite){alert('❌ Sorteio lotado!'); return;} let numeroSorte = vendidas + 1; let novoNumero = {sorteio: s.nome, numero: numeroSorte, sorteioId: sorteioId}; db.collection("users").doc(userId).update({pontos: firebase.firestore.FieldValue.increment(-custo), meusNumeros: firebase.firestore.FieldValue.arrayUnion(novoNumero)}); db.collection("sorteios").doc(sorteioId).set({fichasVendidas: vendidas + 1}, {merge: true}); alert(`✅ Ficha comprada! Seu número: #${numeroSorte}`); location.reload();});}
+function carregarLoja(){let html = ''; ITENS_PADRAO.forEach(item=>{html += `<div class="loja-item" onclick="comprarItem('${item.tipo}', ${item.preco}, '${item.nome}')"><h4>${item.nome}</h4><p>${item.desc}</p><div class="preco">${item.preco} pontos</div></div>`;}); document.getElementById('listaLoja').innerHTML = html;}
+function carregarItensAtivos(){let html = ''; let temItem = false; Object.keys(ITENS_ATIVOS).forEach(tipo=>{if(ITENS_ATIVOS){temItem = true; let item = ITENS_PADRAO.find(i=>i.tipo===tipo); html += `<span class="item-ativo">${item.nome}</span>`;}}); document.getElementById('itensAtivos').innerHTML = temItem? `<p style="font-size:12px;margin-bottom:5px;">Itens ativos:</p>${html}` : '';}
+function atualizarItensAtivosJogo(){let html = ''; Object.keys(ITENS_ATIVOS).forEach(tipo=>{if(ITENS_ATIVOS){let item = ITENS_PADRAO.find(i=>i.tipo===tipo); html += `<span class="item-ativo">${item.nome}</span>`;}}); document.getElementById('itensAtivosJogo').innerHTML = html;}
+function comprarItem(tipo, preco, nome){if(pontos < preco){alert(`❌ Você precisa de ${preco} pontos!`); return;} let ativos = Object.values(ITENS_ATIVOS).filter(v=>v).length; if(ativos >= 2){alert('❌ Máximo 2 itens ativos por partida!'); return;} if(ITENS_ATIVOS){alert('❌ Você já tem esse item ativo!'); return;} if(!confirm(`Comprar ${nome} por ${preco} pontos?`)) return; db.collection("users").doc(userId).update({pontos: firebase.firestore.FieldValue.increment(-preco)}); ITENS_ATIVOS = true; carregarItensAtivos(); alert(`✅ ${nome} ativado!`);}
+
+atualizarPainel();
+</script>
+</body>
+</html>
